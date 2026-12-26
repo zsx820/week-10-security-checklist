@@ -190,6 +190,9 @@ function showMessage(text, type) {
   message.textContent = text;
   message.className = "message " + type;
   message.hidden = false;
+
+  discountStatus.setAttribute('tabindex', '-1');
+  discountStatus.focus();
 }
 
 // 11. Show a message under the discount code box
