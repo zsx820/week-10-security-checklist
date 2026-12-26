@@ -77,6 +77,11 @@ addButtons.forEach(function (button) {
 function applyDiscount() {
   const code = discountCodeInput.value.trim().toUpperCase();
 
+  if (items.length === 0) {
+        showDiscountStatus("Your cart is empty. Please add items first.", "error");
+        return;
+    }
+
   if (code === "") {
     showDiscountStatus("Please enter a discount code.", "error");
     return;
