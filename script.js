@@ -171,7 +171,12 @@ form.addEventListener("submit", function (event) {
 
   const totals = updateTotals();
   const orderId = Date.now().toString(); 
-  let confirmation = "Thanks " + name + "! Order #" + orderId +
+
+  const safeName = name.replace(/[<>&"'`]/g, (match) => {
+    const escapeMap = { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;', '`': '&#96;' };
+    return escapeMap[match];
+  });
+  let confirmation = "Thanks " + safeName + "! Order #" + orderId +
     " will be ready at " + pickup + ".";
 
   if (appliedCode !== null) {
