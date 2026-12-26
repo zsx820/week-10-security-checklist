@@ -1,23 +1,65 @@
-const clearButton = document.querySelector("#clear");
 // 1. Find the parts of the page we need to work with
 const addButtons = document.querySelectorAll(".add");
 const orderList = document.querySelector("#order-list");
 const totalText = document.querySelector("#total");
+const discountCodeInput = document.querySelector("#discount-code");
+const applyDiscountButton = document.querySelector("#apply-discount");
+const removeDiscountButton = document.querySelector("#remove-discount");
+const discountStatus = document.querySelector("#discount-status");
+const discountLine = document.querySelector("#discount-line");
+const discountLabel = document.querySelector("#discount-label");
+const discountAmountText = document.querySelector("#discount-amount");
+const clearButton = document.querySelector("#clear");
 const form = document.querySelector("#order-form");
 const message = document.querySelector("#message");
 
-// 2. Variables that remember the order so far
-let total = 0;
-let itemCount = 0;
+// 2. Student discount codes and the order state
+const DISCOUNT_CODES = {
+  STUDENT10: 0.10 // 10% off for students
+};
 
-// 3. When any "Add" button is clicked, add that item to the order
+let items = [];         // each added item: { name, price }
+let appliedCode = null; // the code currently applied, or null
+let discountRate = 0;   // 0.10 when STUDENT10 is applied
+
+// 3. Helper: format cents as a price string (1080 -> "10.80", 1200 -> "12")
+function formatMoney(cents) {
+  const value = cents / 100;
+  return Number.isInteger(value) ? String(value) : value.toFixed(2);
+}
+
+// 4. Recalculate the subtotal, discount and final total, then update the page
+function updateTotals() {
+  const subtotalCents = items.reduce(function (sum, item) {
+    return sum + Math.round(item.price * 100);
+  }, 0);
+  const discountCents = Math.round(subtotalCents * discountRate);
+  const totalCents = subtotalCents - discountCents;
+
+  totalText.textContent = formatMoney(totalCents);
+
+  if (appliedCode !== null) {
+    discountLabel.textContent = "Student discount (" + appliedCode + ", " +
+      Math.round(discountRate * 100) + "%):";
+    discountAmountText.textContent = formatMoney(discountCents);
+    discountLine.hidden = false;
+    removeDiscountButton.hidden = false;
+  } else {
+    discountLine.hidden = true;
+    removeDiscountButton.hidden = true;
+  }
+
+  return { subtotalCents: subtotalCents, discountCents: discountCents, totalCents: totalCents };
+}
+
+// 5. When any "Add" button is clicked, add that item to the order
 addButtons.forEach(function (button) {
   button.addEventListener("click", function () {
     const name = button.dataset.name;
     const price = Number(button.dataset.price);
 
     // The first time, remove the "Nothing added yet." line
-    if (itemCount === 0) {
+    if (items.length === 0) {
       orderList.innerHTML = "";
     }
 
@@ -26,22 +68,89 @@ addButtons.forEach(function (button) {
     li.textContent = name + "  ¥" + price;
     orderList.appendChild(li);
 
-    // Update the running total
-    total = total + price;
-    itemCount = itemCount + 1;
-    totalText.textContent = "Total: ¥" + total;
+    items.push({ name: name, price: price });
+    updateTotals();
   });
 });
 
-// 4. When the form is submitted, check it and show a confirmation
+// 6. Apply a student discount code
+function applyDiscount() {
+  const code = discountCodeInput.value.trim().toUpperCase();
+
+  if (code === "") {
+    showDiscountStatus("Please enter a discount code.", "error");
+    return;
+  }
+
+  if (appliedCode === code) {
+    showDiscountStatus("Code " + code + " is already applied.", "success");
+    return;
+  }
+
+  // Check our own object instead of using innerHTML, so odd input stays safe
+  if (!Object.prototype.hasOwnProperty.call(DISCOUNT_CODES, code)) {
+    showDiscountStatus("Invalid code. Try STUDENT10 for 10% off.", "error");
+    return;
+  }
+
+  appliedCode = code;
+  discountRate = DISCOUNT_CODES[code];
+  updateTotals();
+  showDiscountStatus("Code " + code + " applied: " +
+    Math.round(discountRate * 100) + "% off your order.", "success");
+}
+
+applyDiscountButton.addEventListener("click", applyDiscount);
+discountCodeInput.addEventListener("keydown", function (event) {
+  if (event.key === "Enter") {
+    event.preventDefault(); // apply the code instead of submitting the order
+    applyDiscount();
+  }
+});
+
+// 7. Remove an applied discount without clearing the order
+removeDiscountButton.addEventListener("click", function () {
+  appliedCode = null;
+  discountRate = 0;
+  discountCodeInput.value = "";
+  updateTotals();
+  showDiscountStatus("Discount removed.", "success");
+});
+
+// 8. Clear the order and start again (also resets the discount)
+function clearOrder() {
+  items = [];
+  appliedCode = null;
+  discountRate = 0;
+  discountCodeInput.value = "";
+  discountStatus.hidden = true;
+  message.hidden = true;
+
+  orderList.textContent = "";
+  const empty = document.createElement("li");
+  empty.className = "empty";
+  empty.textContent = "Nothing added yet.";
+  orderList.appendChild(empty);
+
+  updateTotals();
+}
+
+clearButton.addEventListener("click", clearOrder);
+
+// 9. When the form is submitted, check it and show a confirmation
 form.addEventListener("submit", function (event) {
   event.preventDefault(); // stop the browser reloading the page
 
   const name = document.querySelector("#name").value.trim();
   const pickup = document.querySelector("#pickup").value;
 
-  if (itemCount === 0) {
+  if (items.length === 0) {
     showMessage("Please add at least one item first.", "error");
+    return;
+  }
+
+  if (name === "") {
+    showMessage("Please enter your name.", "error");
     return;
   }
 
@@ -50,73 +159,37 @@ form.addEventListener("submit", function (event) {
     return;
   }
 
-  const orderNumber = Math.floor(Math.random() * 900) + 100;
-  showMessage("Thanks " + name + "! Order #" + orderNumber +
-              " will be ready at " + pickup + ".", "success");
-});
-
-// 5. A small helper function that shows a message box
-function showMessage(text, type) {
-  message.textContent = text;
-  message.className = "message " + type;
-  message.hidden = false;
-}
-
-// 4. Clear the order and start again
-function clearOrder() {
-  total = 0;
-  itemCount = 0;
-  totalText.textContent = "Total: ¥" + total;
-  orderList.textContent = "";
-
-  const empty = document.createElement("li");
-  empty.className = "empty";
-  empty.textContent = "Nothing added yet.";
-  orderList.appendChild(empty);
-}
-
-clearButton.addEventListener("click", clearOrder);
-
-// 5. When the form is submitted, check it and show a confirmation
-form.addEventListener("submit", function (event) {
-  event.preventDefault(); // stop the browser reloading the page
-
-  // a. read the name (with spaces trimmed off) and the pick-up time
-  const name = document.querySelector("#name").value.trim();
-  const pickup = document.querySelector("#pickup").value;
-
-  // b. check: no items in the order yet?
-  if (itemCount === 0) {
-    showMessage("Please add at least one item first.", "error");
-    return;
-  }
-
-  // c. check: name or pick-up time empty?
-  if (name === "" || pickup === "") {
-    showMessage("Please enter your name and choose a time.", "error");
-    return;
-  }
-
-  // d. check: name longer than 30 characters?
   if (name.length > 30) {
     showMessage("Please use a name of 30 characters or fewer.", "error");
     return;
   }
 
-  // e. all good: make an order number from 100 to 999,
-  // show a success message with the name, number and time,
-  // then clear the order and reset the form
+  const totals = updateTotals();
   const orderNumber = Math.floor(Math.random() * 900) + 100;
-  showMessage("Thanks " + name + "! Order #" + orderNumber +
-              " will be ready at " + pickup + ".", "success");
+  let confirmation = "Thanks " + name + "! Order #" + orderNumber +
+    " will be ready at " + pickup + ".";
+
+  if (appliedCode !== null) {
+    confirmation += " Student discount " + appliedCode + " saved ¥" +
+      formatMoney(totals.discountCents) + " (total ¥" +
+      formatMoney(totals.totalCents) + ").";
+  }
 
   clearOrder();
   form.reset();
+  showMessage(confirmation, "success");
 });
 
-// 6. Show a message
+// 10. Show a message box
 function showMessage(text, type) {
   message.textContent = text;
   message.className = "message " + type;
   message.hidden = false;
+}
+
+// 11. Show a message under the discount code box
+function showDiscountStatus(text, type) {
+  discountStatus.textContent = text;
+  discountStatus.className = "discount-status " + type;
+  discountStatus.hidden = false;
 }

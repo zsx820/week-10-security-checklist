@@ -1,5 +1,3 @@
-body { background: yellow; }
-
 /* 步骤3：定义颜色变量 */
 :root {
     --paper: #F8FAFC;   /* 纸白色 60% */
@@ -177,23 +175,93 @@ input, select {
   color: #ffffff;
 }
 
-/* 6b. Clear order button */
-.secondary {
-  background: white;
-  color: var(--blue);
-  border: 2px solid var(--blue);
-  margin-bottom: 12px;
-}
-
-.secondary:hover {
-  background: var(--paper);
-}
 .order-box {
   border: 1px solid #ddd;
   border-radius: 8px;
   padding: 16px;
   background: #fff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* Student discount code */
+.discount-box {
+  margin: 14px 0 10px;
+  padding: 12px;
+  border: 1px dashed #94A3B8;
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.discount-box label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.discount-row {
+  display: flex;
+  gap: 8px;
+}
+
+.discount-row input {
+  flex: 1;
+  min-width: 0;
+  text-transform: uppercase;
+}
+
+.discount-apply {
+  background: var(--brand);
+  white-space: nowrap;
+}
+
+.discount-remove {
+  background: #ffffff;
+  color: #B71C1C;
+  border: 2px solid #B71C1C;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+
+.discount-remove:hover {
+  background: #FBE4E4;
+  color: #B71C1C;
+}
+
+.discount-hint {
+  font-size: 0.82rem;
+  color: #475569;
+  margin-top: 6px;
+}
+
+.discount-status {
+  font-size: 0.88rem;
+  margin-top: 6px;
+}
+
+.discount-status.success {
+  color: #1B5E20;
+}
+
+.discount-status.error {
+  color: #B71C1C;
+}
+
+.discount-line {
+  color: var(--accent);
+  font-weight: 600;
+  margin: 6px 0;
+}
+
+.total-line {
+  font-weight: 700;
+  font-size: 1.15rem;
+  margin: 8px 0 12px;
+}
+
+.message {
+  padding: 10px 12px;
+  border-radius: 6px;
+  margin-top: 12px;
 }
 
 .message.success {
@@ -203,4 +271,14 @@ input, select {
 .message.error {
   background: #FBE4E4;
   color: #B71C1C;
+}
+
+/* Phone layout: fewer columns so cards stay readable */
+@media (max-width: 600px) {
+  .product-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .wide-item {
+    grid-column: span 2;
+  }
 }

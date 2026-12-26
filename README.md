@@ -140,3 +140,13 @@ Least privilege means giving a user, program, or device only the minimum access 
 ### 3. Why is deleting a pushed password not enough, and what should you do instead?
 
 Git stores a snapshot of every commit, so deleting a file only creates a new commit that records the deletion. The original commit still contains the password, and anyone who clones the repository can find it with `git log -p` or `git show`, exactly as I did in Step 20 when I recovered "Pencil-Case-999" from commit 9c5c620. If the password is real, the only safe response is to change it immediately so the leaked value stops working, then add the file to `.gitignore` to prevent it happening again.
+
+## Student discount code feature
+
+- Code: `STUDENT10` gives 10% off the order.
+- Type the code in the **Student discount code** box and click **Apply** (or press Enter). Codes are case-insensitive and surrounding spaces are trimmed.
+- The discount amount and new total appear immediately, and stay applied to items added afterwards. A successful order confirmation also states how much was saved.
+- **Remove** clears the discount but keeps the order. **Clear order** and a successful checkout reset the order and the code.
+- Codes are defined in `DISCOUNT_CODES` in `script.js`, so more codes can be added there (for example `STUDENT20: 0.20`).
+
+This is a client-side demo: the codes are visible in the browser's JavaScript, so a real shop would need to check them again on the server.
