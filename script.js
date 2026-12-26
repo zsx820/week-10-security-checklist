@@ -170,8 +170,8 @@ form.addEventListener("submit", function (event) {
   }
 
   const totals = updateTotals();
-  const orderNumber = Math.floor(Math.random() * 900) + 100;
-  let confirmation = "Thanks " + name + "! Order #" + orderNumber +
+  const orderId = Date.now().toString(); 
+  let confirmation = "Thanks " + name + "! Order #" + orderId +
     " will be ready at " + pickup + ".";
 
   if (appliedCode !== null) {
